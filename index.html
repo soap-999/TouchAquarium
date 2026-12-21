@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TouchAquarium</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="aquarium">
+        <div id="rotate-message">
+            請將手機旋轉為橫向使用
+        </div>
+
+        <div id="game-screen">
+            <div id="effect-layer"></div>
+
+            <div id="top-bar">
+                <div id="coin-area">
+                    <img id="coin-animation"
+                        src="assets/coin/coin1.png">
+
+                    <span id="coin-count">0</span>
+                    <p>|</p>
+                    <button id="shop-button">商店</button>
+                </div>
+            </div>
+            
+            <div id="bottom-menu">
+                <button data-tab="fish"><img src="assets/items/fish.png"></button>
+                <button data-tab="decor"><img src="assets/items/seaweed.png"></button>
+                <button data-tab="feed"><img src="assets/items/fishfeed.png"></button>
+                <button id="spray-button" data-tab="spray"><img src="assets/items/item1.png"></button>
+                <button id="pearl-button" data-tab="pearl"><img src="assets/items/item2.png"></button>
+            </div>
+
+            <div id="shop-window">
+
+                <div id="shop-header">
+                    <h2>水族商店</h2>
+                    <button id="close-shop">✕</button>
+                </div>
+
+                <div id="shop-categories">
+                    <button data-shop-tab="fish">魚類</button>
+                    <button data-shop-tab="decor">裝飾</button>
+                    <button data-shop-tab="feed">飼料</button>
+                    <button data-shop-tab="items">物品</button>
+                </div>
+
+                <div id="shop-products">
+
+                    <div class="shop-panel" id="shop-fish"></div>
+                    <div class="shop-panel" id="shop-decor"></div>
+                    <div class="shop-panel" id="shop-feed"></div>
+                    <div class="shop-panel" id="shop-items"></div>
+
+                </div>
+                <div id="purchase-popup">
+                    <div id="purchase-box">
+                        <h2 id="purchase-title">購買成功！</h2>
+                        <img id="purchase-image" src="" alt="">
+                        <p id="purchase-description"></p>
+                        <button id="purchase-confirm">確定</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="menu-content">
+                <div id="fish-panel" class="menu-panel">
+                    魚類選擇
+                </div>
+
+                <div id="decor-panel" class="menu-panel">
+                    裝飾選擇
+                </div>
+
+                <div id="feed-panel" class="menu-panel">
+                    <button class="feed-choice" data-feed="normal">普通飼料（剩餘 <span id="normal-count">10</span>）</button>
+                    <button class="feed-choice" data-feed="premium">高級飼料（剩餘 <span id="premium-count">5</span>）</button>
+                    <button class="feed-choice" data-feed="special">特級飼料（剩餘 <span id="special-count">3</span>）</button>
+                </div>
+
+                <div id="spray-panel" class="menu-panel"></div>
+                <div id="pearl-panel" class="menu-panel"></div>
+            </div>
+
+            <img src="assets/background/background.png" id="background">
+            <img src="assets/background/glass.png">
+            <img src="assets/fish/fish1.png" id="fish">
+            <button id="test-reset-button">測試重置</button>
+        </div>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
