@@ -36,8 +36,8 @@ body {
 
 #fish {
     position: absolute;
-    width: 64px;
-    height: 64px;
+    width: 128px;
+    height: 128px;
     left: 40%;
     top: 45%;
 
@@ -77,7 +77,7 @@ body {
 
     padding: 0px 24px;
     background: white;
-    border: 8px solid lemonchiffon;
+    border: 8px solid rgb(236, 139, 13);
     border-radius: 8px;
 
     color: #333;
@@ -176,27 +176,35 @@ body {
 }
 
 #bottom-menu button {
-  width: 108px;
-  height:108px;
-  padding: 0;
+    width: 108px;
+    height: 108px;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    background-color: transparent;
+    background-image: url("assets/background/frame.png");
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
 
-  border: 8px solid lemonchiffon;
-  border-radius: 10%;
-  background: rgba(255, 255, 255, 0.9);
-  color: #333;
-  font-size: 12px;
-  cursor: pointer;
-  flex-shrink: 0;
+    border: 0;
+    padding: 8px;
+    margin: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    cursor: pointer;
 }
 
 #bottom-menu button img {
-  width: 75px;
-  height: 75px;
-  object-fit: contain;
+    width: 75%;
+    height: 75%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
 }
 
 #menu-content {
@@ -257,7 +265,7 @@ body {
 
     box-sizing: border-box;
     background: rgba(255, 255, 255, 0.96);
-    border: 8px solid lemonchiffon;
+    border: 8px solid rgb(236, 139, 13);
     border-radius: 16px;
 
     z-index: 100;
@@ -413,6 +421,286 @@ body {
   background: #80c9bd;
 }
 
+/* ===== 魚類圖鑑 ===== */
+
+#fish-book {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 180;
+    padding: 16px;
+    background: #071827;
+    border: 5px solid #173d59;
+    color: #d9edf7;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#fish-book.active {
+    display: flex;
+}
+
+#fish-book-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#fish-book-header h2 {
+    color: #8ed5ed;
+    letter-spacing: 2px;
+}
+
+#close-fish-book {
+    padding: 10px 18px;
+    border: 1px solid #39718e;
+    border-radius: 8px;
+    background: #12334b;
+    color: #d9edf7;
+    cursor: pointer;
+}
+
+#fish-book-body {
+    display: grid;
+    grid-template-columns: 1fr 4fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+}
+
+/* 左側魚類列表：不使用外框 */
+
+#fish-book-list {
+    padding: 8px;
+    overflow-y: auto;
+    background: transparent;
+    border: none;
+}
+
+#fish-book-list h3 {
+    color: #76b9d5;
+}
+
+#fish-book-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.fish-book-choice {
+    width: 100%;
+    min-height: 75px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: #102c42;
+    color: #d9edf7;
+    cursor: pointer;
+}
+
+.fish-book-choice img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    flex-shrink: 0;
+}
+
+.fish-book-choice.active {
+    border-color: #61b9dc;
+    background: #194763;
+}
+
+.fish-book-choice.locked {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.fish-book-choice.locked img {
+    filter: brightness(0);
+}
+
+.fish-book-choice.locked span {
+    color: #7894a5;
+}
+
+/* 右側內容 */
+
+#fish-book-detail {
+    padding: 16px;
+    overflow-y: auto;
+    background: #0d263a;
+    border: 1px solid #24516b;
+    border-radius: 12px;
+}
+
+#fish-book-cover {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #75b9d5;
+    text-align: center;
+}
+
+#fish-book-cover h1 {
+    letter-spacing: 5px;
+    color: #a3e2f5;
+}
+
+#fish-book-info {
+    display: none;
+    position: relative;
+}
+
+#fish-book-info.active {
+    display: block;
+}
+
+#book-fish-appearance {
+    text-align: center;
+    padding-bottom: 12px;
+}
+
+#book-fish-image {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+#book-fish-name {
+    color: #9adcf0;
+}
+
+#book-fish-stats {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+
+    padding: 12px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    background: #163b55;
+    color: #b9dce9;
+    line-height: 1.8;
+
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.fish-stat {
+    flex: 1;
+    text-align: center;
+}
+
+#book-owned-stamps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    margin: 20px auto;
+}
+
+#book-owned-stamps img {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+#fish-book-info section {
+    margin: 16px 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: #102e45;
+}
+
+#fish-book-info section h3 {
+    color: #77c5e1;
+}
+
+#book-basic-description {
+    color: #c3dce8;
+    line-height: 1.8;
+}
+
+.book-unlock {
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    background: #17435b;
+    color: #d3edf7;
+}
+
+.book-unlock.locked {
+    background: #101e2b;
+    color: #718898;
+}
+
+
+/* 魚類圖鑑完成印章 */
+#book-fish-appearance {
+    text-align: center;
+    padding-bottom: 12px;
+}
+
+#book-fish-image {
+    display: block;
+    margin: 0 auto;
+}
+
+#book-fish-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+#book-fish-name {
+    margin: 0;
+}
+
+#book-fish-stamp {
+    display: none;
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    transform: rotate(10deg);
+}
+
+#book-fish-stamp.active {
+    display: inline-block;
+}
+
+.fish-heart {
+    position: absolute;
+    z-index: 30;
+    color: #ff7897;
+    font-size: 26px;
+    pointer-events: none;
+    animation: heart-float 1s ease-out forwards;
+}
+
+@keyframes heart-float {
+    to {
+        opacity: 0;
+        transform: translateY(-45px) scale(1.5);
+    }
+}
+
 @keyframes popup-appear {
   from {
     opacity: 0;
@@ -438,6 +726,32 @@ body {
     opacity: 0;
     transform: translateY(20px);
   }
+}
+
+/* 選單點擊抖動動畫 */
+@keyframes menuShake {
+    0% {
+        transform: translateX(0) rotate(0deg) scale(1);
+    }
+    20% {
+        transform: translateX(-4px) rotate(-5deg) scale(0.85);
+    }
+    40% {
+        transform: translateX(4px) rotate(5deg) scale(0.8);
+    }
+    60% {
+        transform: translateX(-3px) rotate(-4deg) scale(0.85);
+    }
+    80% {
+        transform: translateX(3px) rotate(4deg) scale(0.92);
+    }
+    100% {
+        transform: translateX(0) rotate(0deg) scale(1);
+    }
+}
+
+#bottom-menu button.shake {
+    animation: menuShake 0.35s ease;
 }
 
 /* 手機直向 */

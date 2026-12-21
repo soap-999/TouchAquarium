@@ -63,7 +63,7 @@ function updateFishTransform(facingLeft) {
 }
 
 function swim() {
-    if (isDragging || isMaturePause) return;
+    if (isPointerDown || isDragging || isMaturePause) return;
 
     const settings = fishTypes[currentFish];
     const dx = targetX - fishX;
@@ -128,43 +128,256 @@ function changeFish(fishName) {
     scheduleBlink();
 }
 
+function recordFishClick() {
+    fishRecords[currentFish].clicks++;
+    saveGame();
+    renderFishBook();
+}
+
+function recordFishFeed() {
+    fishRecords[currentFish].feeds++;
+    saveGame();
+    renderFishBook();
+}
+
+function showFishHeart() {
+    const aquarium = document.getElementById("game-screen");
+    const rect = fish.getBoundingClientRect();
+    const area = aquarium.getBoundingClientRect();
+
+    const heart = document.createElement("div");
+    heart.className = "fish-heart";
+    heart.textContent = "♥";
+    heart.style.left = (rect.left - area.left + rect.width / 2) + "px";
+    heart.style.top = (rect.top - area.top) + "px";
+
+    aquarium.appendChild(heart);
+    setTimeout(() => heart.remove(), 1000);
+}
+
+function openFishBook() {
+    shopWindow.classList.remove("active");
+    document.getElementById("menu-content").classList.remove("active");
+
+    document.getElementById("fish-book").classList.add("active");
+    selectedBookFish = null;
+    renderFishBook();
+}
+
+function closeFishBook() {
+    document.getElementById("fish-book").classList.remove("active");
+}
+
+document.getElementById("close-fish-book")
+    .addEventListener("click", closeFishBook);
+
+function checkFishComplete(name) {
+    const record = fishRecords[name];
+    return record.clicks >= 60 && record.feeds >= 30;
+}
+
+function checkFishBookComplete() {
+    const fishes = Object.keys(ownedFish).filter(name => ownedFish[name]);
+    return fishes.length > 0 && fishes.every(checkFishComplete);
+}
+
+function renderOwnedFishStamps() {
+    const container = document.getElementById("book-owned-stamps");
+
+    container.innerHTML = "";
+
+    Object.keys(ownedFish).forEach(name => {
+        if (!ownedFish[name] || !checkFishComplete(name)) {
+            return;
+        }
+
+        const stamp = document.createElement("img");
+
+        stamp.src = `assets/seals/${name}.png`;
+        stamp.alt = `${fishBookData[name].name}完成印章`;
+
+        container.appendChild(stamp);
+    });
+}
+
+function renderFishBook() {
+    const choices = document.getElementById("fish-book-choices");
+    const cover = document.getElementById("fish-book-cover");
+    const info = document.getElementById("fish-book-info");
+
+    choices.innerHTML = "";
+
+    Object.keys(ownedFish).forEach(name => {
+        const isOwned = ownedFish[name];
+
+        const button = document.createElement("button");
+        button.className = "fish-book-choice";
+
+        if (!isOwned) {
+            button.classList.add("locked");
+        }
+
+        if (selectedBookFish === name) {
+            button.classList.add("active");
+        }
+
+        const img = document.createElement("img");
+        img.src = `assets/fish/${name}.png`;
+        img.alt = "";
+
+        const label = document.createElement("span");
+
+        label.textContent = isOwned
+            ? fishBookData[name].name
+            : "？？？";
+
+        button.append(img, label);
+
+        if (isOwned) {
+            button.addEventListener("click", () => {
+                selectedBookFish = name;
+                renderFishBook();
+            });
+        }
+
+        choices.appendChild(button);
+    });
+
+    document.getElementById("book-all-stamp")
+        .classList.toggle("active", checkFishBookComplete());
+
+    renderOwnedFishStamps();
+
+    if (!selectedBookFish || !ownedFish[selectedBookFish]) {
+        selectedBookFish = null;
+        cover.style.display = "flex";
+        info.classList.remove("active");
+        return;
+    }
+
+    cover.style.display = "none";
+    info.classList.add("active");
+
+    const name = selectedBookFish;
+    const data = fishBookData[name];
+    const record = fishRecords[name];
+
+    const fishName = document.getElementById("book-fish-name");
+
+    document.getElementById("book-fish-image").src =
+        `assets/fish/${name}.png`;
+
+    let stamp = document.getElementById("book-fish-stamp");
+
+    if (!stamp) {
+        stamp = document.createElement("img");
+        stamp.id = "book-fish-stamp";
+        stamp.alt = "完成印章";
+        fishName.after(stamp);
+    }
+
+    stamp.src = `assets/seals/${name}.png`;
+    stamp.classList.toggle("active", checkFishComplete(name));
+
+    document.getElementById("book-fish-name").textContent =
+        data.name;
+
+    document.getElementById("book-click-count").textContent =
+        record.clicks;
+
+    document.getElementById("book-feed-count").textContent =
+        record.feeds;
+
+    document.getElementById("book-basic-description").textContent =
+        data.description;
+
+    function renderUnlocks(elementId, items, currentCount) {
+        const container = document.getElementById(elementId);
+        container.innerHTML = "";
+
+        items.forEach(item => {
+            const unlocked = currentCount >= item.count;
+            const div = document.createElement("div");
+
+            div.className = "book-unlock" +
+                (unlocked ? "" : " locked");
+
+            div.textContent = unlocked
+                ? "✓ " + item.text
+                : `${item.count} 次解鎖`;
+
+            container.appendChild(div);
+        });
+    }
+
+    renderUnlocks(
+        "book-click-unlocks",
+        data.clicks,
+        record.clicks
+    );
+
+    renderUnlocks(
+        "book-feed-unlocks",
+        data.feeds,
+        record.feeds
+    );
+
+    document.getElementById("book-stamp")
+        .classList.toggle("active", checkFishComplete(name));
+}
+
 scheduleBlink();
 
 setInterval(swim, 30);
 
 let isDragging = false;
+let isPointerDown = false;
+let pointerStartX = 0;
+let pointerStartY = 0;
 let dragOffsetX = 0;
 let dragOffsetY = 0;
+const DRAG_THRESHOLD = 8;
 
-fish.addEventListener("pointerdown", (event) => {
-    isDragging = true;
+fish.addEventListener("pointerdown", event => {
+    if (isMaturePause) return;
 
-    fish.setPointerCapture(event.pointerId);
+    isPointerDown = true;
+    isDragging = false;
 
-    fish.classList.add("dragging");
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
 
     const rect = fish.getBoundingClientRect();
-
     dragOffsetX = event.clientX - rect.left;
     dragOffsetY = event.clientY - rect.top;
 
-    updateFishTransform(targetX < fishX);
+    fish.setPointerCapture(event.pointerId);
 });
 
-fish.addEventListener("pointermove", (event) => {
+fish.addEventListener("pointermove", event => {
+    if (!isPointerDown) return;
+
+    const dx = event.clientX - pointerStartX;
+    const dy = event.clientY - pointerStartY;
+
+    if (!isDragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+        isDragging = true;
+        fish.classList.add("dragging");
+        updateFishTransform(targetX < fishX);
+    }
+
     if (!isDragging) return;
 
-    const aquarium = document.querySelector("#game-screen");
-    const rect = aquarium.getBoundingClientRect();
+    const rect = gameScreen.getBoundingClientRect();
 
-    let newX = event.clientX - rect.left - dragOffsetX;
-    let newY = event.clientY - rect.top - dragOffsetY;
+    let x = event.clientX - rect.left - dragOffsetX;
+    let y = event.clientY - rect.top - dragOffsetY;
 
-    newX = Math.max(0, Math.min(newX, rect.width - fish.offsetWidth));
-    newY = Math.max(0, Math.min(newY, rect.height - fish.offsetHeight));
+    x = Math.max(0, Math.min(x, rect.width - fish.offsetWidth));
+    y = Math.max(0, Math.min(y, rect.height - fish.offsetHeight));
 
-    fishX = newX / rect.width * 100;
-    fishY = newY / rect.height * 100;
+    fishX = x / rect.width * 100;
+    fishY = y / rect.height * 100;
 
     targetX = fishX;
     targetY = fishY;
@@ -173,27 +386,42 @@ fish.addEventListener("pointermove", (event) => {
     fish.style.top = fishY + "%";
 });
 
-function stopDragging() {
+function stopDragging(event) {
+    if (!isPointerDown) return;
+
+    const wasDragging = isDragging;
+
+    isPointerDown = false;
     isDragging = false;
 
     fish.classList.remove("dragging");
-
     updateFishTransform(targetX < fishX);
 
-    chooseTarget();
+    if (wasDragging) {
+        chooseTarget();
+    } else {
+        recordFishClick();
+        showFishHeart();
+    }
 }
 
 fish.addEventListener("pointerup", stopDragging);
-fish.addEventListener("pointercancel", stopDragging);
+
+fish.addEventListener("pointercancel", () => {
+    isPointerDown = false;
+    isDragging = false;
+    fish.classList.remove("dragging");
+    updateFishTransform(targetX < fishX);
+});
 
 let fishGrowth = 0;
 let fishCoins = 1000;
 
-let fishSize = 64;
+let fishSize = 128;
 let isMature = false;
 let isMaturePause = false;
-const minFishSize = 64;
-const maxFishSize = 110;
+const minFishSize = 128;
+const maxFishSize = 200;
 
 function growFish() {
     if (isMature) return;
@@ -340,28 +568,33 @@ const feedSettings = {
 let selectedFeed = null;
 
 document.querySelectorAll("#bottom-menu button").forEach(button => {
-  button.addEventListener("click", () => {
-    const tab = button.dataset.tab;
+    button.addEventListener("click", () => {
+        const tab = button.dataset.tab;
 
-    const content = document.getElementById("menu-content");
+        if (tab === "fish") {
+            openFishBook();
+            return;
+        }
 
-    if (
-        content.classList.contains("active") &&
-        content.dataset.currentTab === tab
-    ) {
-        content.classList.remove("active");
-        return;
-    }
+        const content = document.getElementById("menu-content");
 
-    content.classList.add("active");
-    content.dataset.currentTab = tab;
+        if (
+            content.classList.contains("active") &&
+            content.dataset.currentTab === tab
+        ) {
+            content.classList.remove("active");
+            return;
+        }
 
-    document.querySelectorAll(".menu-panel").forEach(panel => {
-        panel.classList.remove("active");
+        content.classList.add("active");
+        content.dataset.currentTab = tab;
+
+        document.querySelectorAll(".menu-panel").forEach(panel => {
+            panel.classList.remove("active");
+        });
+
+        document.getElementById(tab + "-panel").classList.add("active");
     });
-
-    document.getElementById(tab + "-panel").classList.add("active");
-  });
 });
 
 document.querySelectorAll(".feed-choice").forEach(button => {
@@ -396,19 +629,21 @@ function updateFeedCount() {
 }
 
 function feedFish(amount) {
-  if (isMature) return;
+    if (isMature) return;
 
-  fishGrowth = Math.min(100, fishGrowth + amount);
+    recordFishFeed();
 
-  fishSize = minFishSize +
-    (maxFishSize - minFishSize) * fishGrowth / 100;
+    fishGrowth = Math.min(100, fishGrowth + amount);
 
-  fish.style.width = fishSize + "px";
-  fish.style.height = fishSize + "px";
+    fishSize = minFishSize +
+        (maxFishSize - minFishSize) * fishGrowth / 100;
 
-  if (fishGrowth >= 100) {
-    matureFish();
-  }
+    fish.style.width = fishSize + "px";
+    fish.style.height = fishSize + "px";
+
+    if (fishGrowth >= 100) {
+        matureFish();
+    }
 }
 
 const gameScreen = document.getElementById("game-screen");
@@ -462,10 +697,11 @@ updateFeedCount();
 
 const shopProducts = [
 
-    { id: "fish2", name: "魚類 2", category: "fish", price: 50, image: "assets/fish/fish2.png" },
-    { id: "fish3", name: "魚類 3", category: "fish", price: 80, image: "assets/fish/fish3.png" },
-    { id: "fish4", name: "魚類 4", category: "fish", price: 120, image: "assets/fish/fish4.png" },
-    { id: "fish5", name: "魚類 5", category: "fish", price: 200, image: "assets/fish/fish5.png" },
+    { id: "fish1", name: "霓紅雀鯛", category: "fish", price: 0, image: "assets/fish/fish1.png" },
+    { id: "fish2", name: "小丑魚", category: "fish", price: 50, image: "assets/fish/fish2.png" },
+    { id: "fish3", name: "石頭魚", category: "fish", price: 80, image: "assets/fish/fish3.png" },
+    { id: "fish4", name: "海草魚", category: "fish", price: 120, image: "assets/fish/fish4.png" },
+    { id: "fish5", name: "爆米花魚", category: "fish", price: 200, image: "assets/fish/fish5.png" },
 
     { id: "seaweed", name: "海草", category: "decor", price: 30, image: "assets/items/seaweed.png" },
     { id: "stone", name: "石頭", category: "decor", price: 80, image: "assets/items/rock.png" },
@@ -485,6 +721,89 @@ let ownedFish = {
     fish4: false,
     fish5: false
 };
+
+let fishRecords = {
+    fish1: { clicks: 0, feeds: 0 },
+    fish2: { clicks: 0, feeds: 0 },
+    fish3: { clicks: 0, feeds: 0 },
+    fish4: { clicks: 0, feeds: 0 },
+    fish5: { clicks: 0, feeds: 0 }
+};
+
+const fishBookData = {
+    fish1: {
+        name: "霓紅雀鯛",
+        description: "一條活潑的小魚，喜歡在魚缸裡自在地游動。",
+        clicks: [
+            { count: 10, text: "牠開始注意到你的存在了！" },
+            { count: 30, text: "牠已經熟悉你的輕輕觸碰。" },
+            { count: 60, text: "牠似乎很享受你的陪伴！" }
+        ],
+        feeds: [
+            { count: 5, text: "牠最喜歡有人準時餵食。" },
+            { count: 15, text: "牠已經熟悉你的餵食習慣。" },
+            { count: 30, text: "你已經成為牠最信任的照顧者！" }
+        ]
+    },
+    fish2: {
+        name: "小丑魚",
+        description: "這是一條剛加入魚缸的新朋友。",
+        clicks: [
+            { count: 10, text: "牠開始注意到你的存在。" },
+            { count: 30, text: "牠逐漸熟悉你的陪伴。" },
+            { count: 60, text: "牠已經不再陌生了！" }
+        ],
+        feeds: [
+            { count: 5, text: "牠開始期待你的餵食。" },
+            { count: 15, text: "牠已經記住你的餵食習慣。" },
+            { count: 30, text: "牠非常信任你的照顧！" }
+        ]
+    },
+    fish3: {
+        name: "石頭魚",
+        description: "一條有著特別習性的魚。",
+        clicks: [
+            { count: 10, text: "牠開始熟悉你的存在。" },
+            { count: 30, text: "牠對你的出現不再感到陌生。" },
+            { count: 60, text: "你們已經建立了默契！" }
+        ],
+        feeds: [
+            { count: 5, text: "牠開始喜歡你的餵食。" },
+            { count: 15, text: "牠已經習慣你的照顧。" },
+            { count: 30, text: "牠非常享受你的餵食時間！" }
+        ]
+    },
+    fish4: {
+        name: "海草魚",
+        description: "一條活潑又好奇的魚。",
+        clicks: [
+            { count: 10, text: "牠對你產生了好奇。" },
+            { count: 30, text: "牠已經熟悉你的存在。" },
+            { count: 60, text: "牠很喜歡和你互動！" }
+        ],
+        feeds: [
+            { count: 5, text: "牠開始期待食物。" },
+            { count: 15, text: "牠已經熟悉你的餵食時間。" },
+            { count: 30, text: "牠非常喜歡你的照顧！" }
+        ]
+    },
+    fish5: {
+        name: "爆米花魚",
+        description: "一條特別又神秘的小魚。",
+        clicks: [
+            { count: 10, text: "牠開始注意到你。" },
+            { count: 30, text: "牠逐漸對你產生信任。" },
+            { count: 60, text: "牠已經完全熟悉你了！" }
+        ],
+        feeds: [
+            { count: 5, text: "牠開始喜歡你的餵食。" },
+            { count: 15, text: "牠已經熟悉你的照顧。" },
+            { count: 30, text: "你們已經成為最好的夥伴！" }
+        ]
+    }
+};
+
+let selectedBookFish = null;
 
 let ownedDecor = {
     seaweed: 0,
@@ -526,75 +845,92 @@ document.querySelectorAll("[data-shop-tab]").forEach(button => {
 document.getElementById("shop-fish").classList.add("active");
 
 function renderShop() {
-  const categories = ["fish", "decor", "feed", "items"];
+    const categories = ["fish", "decor", "feed", "items"];
 
-  categories.forEach(category => {
-    const panel = document.getElementById(`shop-${category}`);
-    panel.innerHTML = "";
+    categories.forEach(category => {
+        const panel = document.getElementById(`shop-${category}`);
+        panel.innerHTML = "";
 
-    shopProducts
-      .filter(product => product.category === category)
-      .forEach(product => {
-        const isOwned =
-            product.category === "fish"
-                ? ownedFish[product.id]
-                : product.category === "decor" && product.id === "seaweed"
-                ? ownedDecor.seaweed > 0
-                : product.category === "decor"
-                    ? ownedDecor[product.id]
-                    : product.category === "items"
-                    ? ownedItems[product.id]
-                    : false;
+        shopProducts
+            .filter(product => product.category === category)
+            .forEach(product => {
+                const isOwned =
+                    product.category === "fish"
+                        ? ownedFish[product.id]
+                        : product.category === "decor" && product.id === "seaweed"
+                            ? ownedDecor.seaweed > 0
+                            : product.category === "decor"
+                                ? ownedDecor[product.id]
+                                : product.category === "items"
+                                    ? ownedItems[product.id]
+                                    : false;
 
-        const card = document.createElement("div");
-        card.className = "shop-product";
+                const card = document.createElement("div");
+                card.className = "shop-product";
 
-        const img = document.createElement("img");
-        img.src = product.image;
-        img.alt = product.name;
+                const img = document.createElement("img");
+                img.src = product.image;
+                img.alt = product.name;
 
-        if (
-          !isOwned &&
-          ["fish", "decor", "items"].includes(product.category)
-        ) {
-          img.classList.add("locked-silhouette");
-        }
+                if (
+                    !isOwned &&
+                    ["fish", "decor", "items"].includes(product.category)
+                ) {
+                    img.classList.add("locked-silhouette");
+                }
 
-        const name = document.createElement("p");
-        name.textContent = product.name;
+                const name = document.createElement("p");
+                name.textContent =
+                    product.category === "fish" && !isOwned
+                        ? "？？？"
+                        : product.name;
 
-        const price = document.createElement("p");
-        price.textContent = `${product.price} 金幣`;
+                const price = document.createElement("p");
+                price.textContent = `${product.price} 金幣`;
 
-        const button = document.createElement("button");
+                const button = document.createElement("button");
 
-        if (product.id === "seaweed") {
-            button.textContent =
-                ownedDecor.seaweed >= MAX_SEAWEED
-                ? "已達購買上限"
-                : `購買（${ownedDecor.seaweed}/5）`;
-            button.disabled = ownedDecor.seaweed >= MAX_SEAWEED;
-        } else if (isOwned) {
-            button.textContent = "已購買";
-            button.disabled = true;
-        } else {
-            button.textContent = "購買";
-            button.disabled = false;
-        }
+                if (product.category === "fish" && isOwned) {
+                    if (currentFish === product.id) {
+                        button.textContent = "使用中";
+                        button.disabled = true;
+                    } else {
+                        button.textContent = "使用這條魚";
 
-        button.addEventListener("click", () => {
-          buyProduct(product);
-        });
+                        button.addEventListener("click", () => {
+                            changeFish(product.id);
+                            saveGame();
+                            renderShop();
+                        });
+                    }
+                } else if (product.id === "seaweed") {
+                    button.textContent =
+                        ownedDecor.seaweed >= MAX_SEAWEED
+                            ? "已達購買上限"
+                            : `購買（${ownedDecor.seaweed}/5）`;
 
-        card.appendChild(img);
-        card.appendChild(name);
-        card.appendChild(price);
-        card.appendChild(button);
+                    button.disabled = ownedDecor.seaweed >= MAX_SEAWEED;
 
-        panel.appendChild(card);
-      });
-  });
+                    button.addEventListener("click", () => {
+                        buyProduct(product);
+                    });
+                } else if (isOwned) {
+                    button.textContent = "已購買";
+                    button.disabled = true;
+                } else {
+                    button.textContent = "購買";
+
+                    button.addEventListener("click", () => {
+                        buyProduct(product);
+                    });
+                }
+
+                card.append(img, name, price, button);
+                panel.appendChild(card);
+            });
+    });
 }
+
 
 function showPurchasePopup(product) {
   const popup = document.getElementById("purchase-popup");
@@ -691,7 +1027,7 @@ function buyProduct(product) {
     renderShop();
     updateOwnedItems();
     updateUnlockedOptions();
-
+    renderFishBook();
     saveGame();
 
     showPurchasePopup(product);
@@ -763,10 +1099,12 @@ function saveGame() {
 
     const gameData = {
         fishCoins,
+        currentFish,
         feedSettings,
         ownedFish,
         ownedDecor,
-        ownedItems
+        ownedItems,
+        fishRecords
     };
 
     localStorage.setItem("TouchAquariumSave", JSON.stringify(gameData));
@@ -793,6 +1131,10 @@ function loadGame() {
         Object.assign(ownedFish, data.ownedFish);
     }
 
+    if (data.currentFish && ownedFish[data.currentFish]) {
+        currentFish = data.currentFish;
+    }
+
     if (data.ownedDecor) {
         Object.assign(ownedDecor, data.ownedDecor);
     }
@@ -800,9 +1142,29 @@ function loadGame() {
     if (data.ownedItems) {
         Object.assign(ownedItems, data.ownedItems);
     }
+
+    if (data.fishRecords) {
+        Object.keys(fishRecords).forEach(name => {
+            fishRecords[name].clicks =
+                data.fishRecords[name]?.clicks ?? 0;
+
+            fishRecords[name].feeds =
+                data.fishRecords[name]?.feeds ?? 0;
+        });
+    }
 }
 
+document.querySelectorAll("#bottom-menu button").forEach(button => {
+    button.addEventListener("click", () => {
+        button.classList.remove("shake");
+        void button.offsetWidth;
+
+        button.classList.add("shake");
+    });
+});
+
 loadGame();
+changeFish(currentFish);
 updateCoins();
 updateFeedCount();
 renderShop();
