@@ -1446,3 +1446,489 @@ button:disabled {
 #test-reset-button:hover {
   background: #ffddd0;
 }
+
+
+/* ========================================
+   TouchAquarium 手機橫向專用優化
+   不影響電腦版
+======================================== */
+
+@media screen and (orientation: landscape) and (max-height: 600px) {
+
+    /* ===== 基本畫面 ===== */
+
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    #aquarium {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    #game-screen {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    #background {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* ===== 左上角設定按鈕 ===== */
+
+    #settings-button {
+        top: 9px;
+        left: 10px;
+
+        width: 48px;
+        height: 48px;
+
+        border-width: 3px;
+        font-size: 27px;
+
+        z-index: 40;
+    }
+
+    /* ===== 右上角金幣區 ===== */
+
+    #top-bar {
+        top: 9px;
+        right: 10px;
+
+        padding: 3px 10px;
+        border-width: 3px;
+        border-radius: 12px;
+
+        gap: 6px;
+    }
+
+    #coin-area {
+        gap: 7px;
+    }
+
+    #coin-animation {
+        width: 29px;
+        height: 29px;
+    }
+
+    #coin-count {
+        font-size: 16px;
+    }
+
+    #coin-area p {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    #shop-button {
+        font-size: 16px;
+        padding: 5px;
+    }
+
+    /* ===== 魚 ===== */
+
+    #fish {
+        max-width: 22vw;
+        max-height: 38vh;
+    }
+
+    /* ===== 底部功能選單 ===== */
+
+    #bottom-menu {
+        left: 8px;
+        bottom: 7px;
+
+        gap: 5px;
+
+        z-index: 40;
+    }
+
+    #bottom-menu button {
+        width: clamp(52px, 12vh, 70px);
+        height: clamp(52px, 12vh, 70px);
+
+        padding: 5px;
+    }
+
+    #bottom-menu button img {
+        width: 78%;
+        height: 78%;
+    }
+
+    /* ===== 裝飾、餵食等選單 ===== */
+
+    #menu-content {
+        left: 8px;
+        bottom: calc(clamp(52px, 12vh, 70px) + 14px);
+
+        max-width: min(85vw, 350px);
+        max-height: 65dvh;
+
+        padding: 8px;
+        overflow: auto;
+
+        z-index: 45;
+    }
+
+    #decor-panel {
+        width: min(330px, 78vw);
+        max-height: 58dvh;
+    }
+
+    #feed-panel {
+        width: min(260px, 75vw);
+        max-height: 58dvh;
+    }
+
+    .feed-choice {
+        min-height: 54px;
+        padding: 8px 10px;
+    }
+
+    .feed-choice span {
+        font-size: 13px;
+    }
+
+    .decor-option {
+        padding: 6px;
+        gap: 7px;
+    }
+
+    .decor-option img {
+        width: 38px;
+        height: 38px;
+    }
+
+    /* ===== 商店視窗 ===== */
+
+    #shop-window {
+        width: 94%;
+        height: 88%;
+        max-height: 88dvh;
+
+        top: 50%;
+        left: 50%;
+
+        padding: 10px;
+        border-width: 4px;
+        border-radius: 14px;
+
+        overflow: hidden;
+    }
+
+    #shop-window.active {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #shop-header {
+        flex-shrink: 0;
+    }
+
+    #shop-header h2 {
+        font-size: 20px;
+    }
+
+    #close-shop {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+    }
+
+    #shop-categories {
+        flex-shrink: 0;
+        gap: 6px;
+        margin: 8px 0;
+    }
+
+    #shop-categories button {
+        padding: 8px 4px;
+        font-size: 13px;
+    }
+
+    #shop-products {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .shop-panel {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .shop-product {
+        padding: 7px;
+        min-width: 0;
+    }
+
+    .shop-product img {
+        width: clamp(38px, 10vh, 58px);
+        height: clamp(38px, 10vh, 58px);
+    }
+
+    .shop-product p {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .shop-product button {
+        padding: 7px 3px;
+        font-size: 12px;
+    }
+
+    /* ===== 購買成功視窗 ===== */
+
+    #purchase-popup {
+        z-index: 230;
+    }
+
+    #purchase-box {
+        width: min(280px, 75vw);
+        max-height: 85%;
+        overflow-y: auto;
+        padding: 14px;
+        border-width: 5px;
+    }
+
+    #purchase-title {
+        font-size: 19px;
+    }
+
+    #purchase-image {
+        width: 70px;
+        height: 70px;
+    }
+
+    #purchase-description {
+        font-size: 13px;
+        margin: 8px 0 12px;
+    }
+
+    /* ===== 魚類圖鑑 ===== */
+
+    #fish-book {
+        padding: 9px;
+        border-width: 3px;
+    }
+
+    #fish-book-header {
+        flex-shrink: 0;
+    }
+
+    #fish-book-header h2 {
+        font-size: 19px;
+        margin: 5px 0;
+    }
+
+    #close-fish-book {
+        padding: 7px 12px;
+        font-size: 13px;
+    }
+
+    #fish-book-body {
+        grid-template-columns: minmax(110px, 0.85fr) minmax(0, 3fr);
+        gap: 8px;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #fish-book-list {
+        min-height: 0;
+        overflow-y: auto;
+        padding: 5px;
+    }
+
+    #fish-book-list h3 {
+        font-size: 14px;
+        margin: 5px 0;
+    }
+
+    #fish-book-choices {
+        gap: 5px;
+    }
+
+    .fish-book-choice {
+        min-height: 48px;
+        padding: 5px;
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .fish-book-choice img {
+        width: 36px;
+        height: 36px;
+    }
+
+    #fish-book-detail {
+        min-height: 0;
+        overflow-y: auto;
+        padding: 10px;
+    }
+
+    #fish-book-cover h1 {
+        font-size: 23px;
+    }
+
+    #book-fish-image {
+        width: 75px;
+        height: 75px;
+    }
+
+    #book-fish-name {
+        font-size: 18px;
+    }
+
+    #book-fish-stats {
+        gap: 7px;
+        padding: 7px;
+        margin-bottom: 8px;
+        font-size: 12px;
+    }
+
+    #book-owned-stamps {
+        gap: 7px;
+        margin: 10px auto;
+    }
+
+    #book-owned-stamps img {
+        width: 42px;
+        height: 42px;
+    }
+
+    #fish-book-info section {
+        margin: 8px 0;
+        padding: 9px;
+    }
+
+    #fish-book-info section h3 {
+        font-size: 15px;
+        margin: 5px 0;
+    }
+
+    #book-basic-description {
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    /* ===== 設定視窗 ===== */
+
+    #settings-popup {
+        z-index: 240;
+        padding: 10px;
+    }
+
+    #settings-box {
+        width: min(390px, 88vw);
+        max-width: 88vw;
+
+        max-height: 88dvh;
+        overflow-y: auto;
+
+        padding: 14px;
+        border-width: 4px;
+        border-radius: 17px;
+    }
+
+    #settings-header {
+        margin-bottom: 10px;
+    }
+
+    #settings-header h2 {
+        font-size: 21px;
+    }
+
+    #close-settings {
+        width: 32px;
+        height: 32px;
+    }
+
+    .settings-item {
+        padding: 10px;
+        margin-bottom: 7px;
+        font-size: 14px;
+    }
+
+    #reset-game-button {
+        padding: 10px;
+        font-size: 15px;
+    }
+
+    /* ===== 特效 ===== */
+
+    .pearl-effect {
+        width: min(65vw, 65vh, 380px);
+        height: min(65vw, 65vh, 380px);
+    }
+
+    #spray-effect-layer,
+    #pearl-effect-layer {
+        overflow: hidden;
+    }
+
+    /* ===== 隱藏測試按鈕 ===== */
+
+    #test-reset-button {
+        display: none;
+    }
+
+    /* 避免觸控裝置的 hover 樣式干擾 */
+    button:hover {
+        filter: none;
+    }
+}
+
+/* 特別狹窄的手機橫向畫面 */
+
+@media screen and (orientation: landscape) and (max-height: 420px) {
+
+    #settings-button {
+        width: 40px;
+        height: 40px;
+        font-size: 23px;
+    }
+
+    #top-bar {
+        padding: 2px 7px;
+    }
+
+    #coin-animation {
+        width: 24px;
+        height: 24px;
+    }
+
+    #bottom-menu {
+        gap: 3px;
+        left: 5px;
+        bottom: 5px;
+    }
+
+    #bottom-menu button {
+        width: 49px;
+        height: 49px;
+    }
+
+    #menu-content {
+        bottom: 60px;
+    }
+
+    #shop-window {
+        width: 96%;
+        height: 94%;
+    }
+
+    #fish-book {
+        padding: 5px;
+    }
+}
