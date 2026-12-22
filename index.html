@@ -56,13 +56,14 @@
                     <div class="shop-panel" id="shop-items"></div>
 
                 </div>
-                <div id="purchase-popup">
-                    <div id="purchase-box">
-                        <h2 id="purchase-title">購買成功！</h2>
-                        <img id="purchase-image" src="" alt="">
-                        <p id="purchase-description"></p>
-                        <button id="purchase-confirm">確定</button>
-                    </div>
+            </div>
+
+            <div id="purchase-popup">
+                <div id="purchase-box">
+                    <h2 id="purchase-title">購買成功！</h2>
+                    <img id="purchase-image" src="" alt="">
+                    <p id="purchase-description"></p>
+                    <button id="purchase-confirm">確定</button>
                 </div>
             </div>
 
@@ -71,9 +72,28 @@
                     魚類選擇
                 </div>
 
-                <div id="decor-panel" class="menu-panel">
-                    裝飾選擇
+
+            <div id="decor-panel" class="menu-panel">
+
+                <h2>魚缸裝飾</h2>
+
+                <div id="decor-options"></div>
+
+                <h2>魚缸濾鏡</h2>
+
+                <div id="filter-options">
+                    <button data-filter="none">原始</button>
+                    <button data-filter="ocean">海洋藍</button>
+                    <button data-filter="pink">夢幻粉</button>
+                    <button data-filter="purple">神秘紫</button>
+                    <button data-filter="green">清新綠</button>
                 </div>
+
+                <h2>夜晚模式</h2>
+
+                <button id="night-toggle">關閉</button>
+
+            </div>
 
                 <div id="feed-panel" class="menu-panel">
                     <button class="feed-choice" data-feed="normal">普通飼料（剩餘 <span id="normal-count">10</span>）</button>
@@ -143,10 +163,14 @@
                     </div>
                 </div>
             </div>
+            <div id="night-overlay"></div>
             <img src="assets/background/background.png" id="background">
             <img src="assets/background/glass.png">
+            <div id="decor-layer"></div>
             <img src="assets/fish/fish1.png" id="fish">
             <button id="test-reset-button">測試重置</button>
+            <div id="spray-effect-layer"></div>
+            <div id="pearl-effect-layer"></div>
         </div>
     </main>
     <script src="script.js"></script>

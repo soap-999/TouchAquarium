@@ -49,6 +49,9 @@ let fishY = 45;
 let targetX = 65;
 let targetY = 60;
 
+let foodList = [];
+let currentFoodBatch = null;
+
 function chooseTarget() {
     targetX = 8 + Math.random() * 84;
     targetY = 15 + Math.random() * 65;
@@ -63,9 +66,40 @@ function updateFishTransform(facingLeft) {
 }
 
 function swim() {
-    if (isPointerDown || isDragging || isMaturePause) return;
+    if (isPointerDown || isDragging || isMaturePause || isMature) {
+        return;
+    }
 
     const settings = fishTypes[currentFish];
+
+    if (!currentFoodBatch && foodList.length > 0) {
+        currentFoodBatch = foodList.shift();
+    }
+
+    if (currentFoodBatch) {
+        const dx = currentFoodBatch.x - fishX;
+        const dy = currentFoodBatch.y - fishY;
+
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        updateFishTransform(dx < 0);
+
+        if (distance < 1.5) {
+            finishEating();
+            return;
+        }
+
+        const speed = settings.speed * 1.5;
+
+        fishX += (dx / distance) * speed;
+        fishY += (dy / distance) * speed;
+
+        fish.style.left = fishX + "%";
+        fish.style.top = fishY + "%";
+
+        return;
+    }
+
     const dx = targetX - fishX;
     const dy = targetY - fishY;
 
@@ -148,11 +182,33 @@ function showFishHeart() {
     const heart = document.createElement("div");
     heart.className = "fish-heart";
     heart.textContent = "♥";
-    heart.style.left = (rect.left - area.left + rect.width / 2) + "px";
-    heart.style.top = (rect.top - area.top) + "px";
+
+    const randomX = Math.random() * 30 - 15;
+
+    heart.style.left =
+        (rect.left - area.left + rect.width / 2 + randomX) + "px";
+
+    heart.style.top =
+        (rect.top - area.top) + "px";
+
+    const redColors = [
+        "#ffb6c1",
+        "#ff8fa3",
+        "#ff6680",
+        "#f04462",
+        "#d9254b",
+        "#b8173b"
+    ];
+
+    heart.style.color =
+        redColors[Math.floor(Math.random() * redColors.length)];
+
+    const duration = 1000 + Math.random() * 400;
+    heart.style.animationDuration = duration + "ms";
 
     aquarium.appendChild(heart);
-    setTimeout(() => heart.remove(), 1000);
+
+    setTimeout(() => heart.remove(), duration);
 }
 
 function openFishBook() {
@@ -549,7 +605,7 @@ function updateCoins() {
 
 setInterval(growFish, 100);
 
-// 飼料資料
+// 飼料
 const feedSettings = {
   normal: {
     growth: 10,
@@ -569,7 +625,27 @@ let selectedFeed = null;
 
 document.querySelectorAll("#bottom-menu button").forEach(button => {
     button.addEventListener("click", () => {
+
         const tab = button.dataset.tab;
+
+        if (tab === "spray") {
+
+            if (!ownedItems.spray) return;
+
+            sprayMode = !sprayMode;
+
+            button.classList.toggle("active", sprayMode);
+
+            document.getElementById("menu-content")
+                .classList.remove("active");
+
+            return;
+        }
+
+        sprayMode = false;
+
+        document.getElementById("spray-button")
+            .classList.remove("active");
 
         if (tab === "fish") {
             openFishBook();
@@ -593,7 +669,8 @@ document.querySelectorAll("#bottom-menu button").forEach(button => {
             panel.classList.remove("active");
         });
 
-        document.getElementById(tab + "-panel").classList.add("active");
+        document.getElementById(tab + "-panel")
+            .classList.add("active");
     });
 });
 
@@ -628,6 +705,22 @@ function updateFeedCount() {
     feedSettings.special.count;
 }
 
+function finishEating() {
+    if (!currentFoodBatch) return;
+
+    currentFoodBatch.dots.forEach(dot => {
+        dot.remove();
+    });
+
+    const growth = currentFoodBatch.growth;
+
+    currentFoodBatch = null;
+
+    feedFish(growth);
+
+    chooseTarget();
+}
+
 function feedFish(amount) {
     if (isMature) return;
 
@@ -648,47 +741,122 @@ function feedFish(amount) {
 
 const gameScreen = document.getElementById("game-screen");
 
+const feedColors = {
+    normal: [
+        "#f4d36b",
+        "#ffd966",
+        "#ffbd59",
+        "#ffe699",
+        "#eebc45"
+    ],
+
+    premium: [
+        "#64c8ff",
+        "#45a9e8",
+        "#80deea",
+        "#4dd0e1",
+        "#9be7ff"
+    ],
+
+    special: [
+        "#ff8fcf",
+        "#d9a0ff",
+        "#c084fc",
+        "#f0a6ff",
+        "#ffb6d9"
+    ]
+};
+
+function getRandomFeedColor(feedType) {
+    const colors = feedColors[feedType] || feedColors.normal;
+
+    return colors[
+        Math.floor(Math.random() * colors.length)
+    ];
+}
+
 gameScreen.addEventListener("click", event => {
-  if (event.target.closest("#bottom-menu, #menu-content")) return;
-  if (event.target.closest("#fish")) return;
-  if (event.target.closest("#bottom-menu, #menu-content")) return;
-  if (selectedFeed === null) return;
-  if (isDragging) return;
-  if (isMaturePause) return;
 
-  const feed = feedSettings[selectedFeed];
+    if (event.target.closest(
+        "#bottom-menu, #menu-content, #shop-window, #purchase-popup, #fish-book, #top-bar"
+    )) return;
+    if (event.target.closest("#fish")) return;
+    if (selectedFeed === null) return;
+    if (isDragging || isPointerDown) return;
+    if (isMature || isMaturePause) return;
 
-  if (feed.count <= 0) {
-    return;
-  }
+    const feed = feedSettings[selectedFeed];
 
-  feed.count--;
-  updateFeedCount();
+    if (feed.count <= 0) return;
 
-  const amount = Math.floor(Math.random() * 5) + 3;
+    feed.count--;
+    updateFeedCount();
 
-  const rect = gameScreen.getBoundingClientRect();
+    const rect = gameScreen.getBoundingClientRect();
 
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
 
-  for (let i = 0; i < amount; i++) {
-    const dot = document.createElement("div");
+    const sandTop = rect.height - 196;
 
-    dot.className = "feed-dot";
-    dot.textContent = ".";
+    const amount = Math.floor(Math.random() * 5) + 3;
 
-    dot.style.left = (x + Math.random() * 40 - 20) + "px";
-    dot.style.top = (y + Math.random() * 20 - 10) + "px";
+    const dots = [];
 
-    gameScreen.appendChild(dot);
+    let totalX = 0;
+    let totalY = 0;
 
-    setTimeout(() => {
-      dot.remove();
-    }, 1100);
-  }
+    for (let i = 0; i < amount; i++) {
 
-  feedFish(feed.growth);
+        const dot = document.createElement("div");
+
+        dot.className = "feed-dot";
+        dot.textContent = "•";
+
+        dot.style.setProperty(
+            "--feed-color",
+            getRandomFeedColor(selectedFeed)
+        );
+
+        const dotX = Math.max(
+            0,
+            Math.min(rect.width, x + Math.random() * 40 - 20)
+        );
+
+        const dotY = Math.max(
+            0,
+            Math.min(sandTop, y + Math.random() * 20 - 10)
+        );
+
+        dot.style.left = dotX + "px";
+        dot.style.top = dotY + "px";
+
+        const fallDistance = Math.max(0, sandTop - dotY);
+
+        dot.style.setProperty(
+            "--fall-distance",
+            fallDistance + "px"
+        );
+
+        gameScreen.appendChild(dot);
+
+        dots.push(dot);
+
+        totalX += dotX;
+        totalY += dotY + fallDistance;
+    }
+
+    const averageX = totalX / amount;
+    const averageY = totalY / amount;
+    const targetPixelX = averageX - fish.offsetWidth / 2;
+    const targetPixelY = averageY - fish.offsetHeight / 2;
+
+    foodList.push({
+        x: targetPixelX / rect.width * 100,
+        y: targetPixelY / rect.height * 100,
+        growth: feed.growth,
+        dots: dots
+    });
 });
 
 updateFeedCount();
@@ -812,6 +980,21 @@ let ownedDecor = {
 
 const MAX_SEAWEED = 5;
 
+let decorVisibility = {
+    stone: true,
+    seaweed1: true,
+    seaweed2: true,
+    seaweed3: true,
+    seaweed4: true,
+    seaweed5: true
+};
+
+let currentFilter = "none";
+
+let isNightMode = false;
+
+let seaweedTimers = {};
+
 let ownedItems = {
     spray: false,
     pearl: false
@@ -840,6 +1023,10 @@ document.querySelectorAll("[data-shop-tab]").forEach(button => {
         document.getElementById("shop-" + category).classList.add("active");
     });
 
+});
+
+document.querySelectorAll(".shop-panel").forEach(panel => {
+    panel.classList.remove("active");
 });
 
 document.getElementById("shop-fish").classList.add("active");
@@ -948,7 +1135,7 @@ function showPurchasePopup(product) {
 
   } else if (product.id === "seaweed") {
     description.textContent =
-      `海草增加了！目前擁有 ${ownedDecor.seaweed}/5 株，魚缸變得更漂亮了！`;
+      `海草增加了！目前擁有 ${ownedDecor.seaweed}/5 株，魚缸變得更豐富了！`;
 
   } else if (product.id === "stone") {
     description.textContent =
@@ -960,11 +1147,11 @@ function showPurchasePopup(product) {
 
   } else if (product.id === "spray") {
     description.textContent =
-      "噴漆已解鎖！可以替魚缸換個風格了！";
+      "噴漆已解鎖！可以為魚缸添上色了！";
 
   } else if (product.id === "pearl") {
     description.textContent =
-      "珍珠已解鎖！獲得了一件特別物品！";
+      "珍珠已解鎖！獲得了一件耀眼的物品！";
   }
 
   popup.classList.add("active");
@@ -974,7 +1161,125 @@ document.getElementById("purchase-confirm").addEventListener("click", () => {
   document.getElementById("purchase-popup").classList.remove("active");
 });
 
+function applyAquariumFilter() {
+    const filters = {
+        none: "none",
+        ocean: "saturate(1.2) hue-rotate(8deg)",
+        pink: "saturate(1.15) hue-rotate(300deg)",
+        purple: "saturate(1) hue-rotate(275deg) brightness(0.9)",
+        green: "saturate(0.75) hue-rotate(35deg)"
+    };
+
+    const filter = filters[currentFilter] || "none";
+
+    const elements = [
+        document.getElementById("background"),
+        document.getElementById("glass"),
+        document.getElementById("decor-layer"),
+        document.getElementById("fish"),
+        document.getElementById("effect-layer")
+    ];
+
+    elements.forEach(element => {
+        if (element) {
+            element.style.filter = filter;
+        }
+    });
+}
+
+function renderAquariumDecor() {
+
+    const layer = document.getElementById("decor-layer");
+
+    Object.values(seaweedTimers).forEach(timer => {
+        clearTimeout(timer);
+    });
+
+    seaweedTimers = {};
+    layer.innerHTML = "";
+
+    for (let i = 1; i <= ownedDecor.seaweed; i++) {
+
+        if (!decorVisibility[`seaweed${i}`]) continue;
+
+        const frameCount = i >= 3 ? 3 : 2;
+
+        const decor = document.createElement("img");
+        decor.className = "decor-image aquarium-filter";
+        decor.alt = "";
+
+        let frame = 1;
+        let direction = 1;
+
+        decor.src =
+            `assets/decorations/seaweed${i}_${frame}.png`;
+
+        layer.appendChild(decor);
+
+        function animateSeaweed() {
+
+            const delay = 300 + Math.random() * 500;
+
+            seaweedTimers[i] = setTimeout(() => {
+
+                frame += direction;
+
+                if (frame >= frameCount) {
+                    direction = -1;
+                } else if (frame <= 1) {
+                    direction = 1;
+                }
+
+                decor.src =
+                    `assets/decorations/seaweed${i}_${frame}.png`;
+
+                animateSeaweed();
+
+            }, delay);
+        }
+
+        animateSeaweed();
+    }
+
+    if (ownedDecor.stone && decorVisibility.stone) {
+
+        const stone = document.createElement("img");
+
+        stone.src = "assets/decorations/rock.png";
+        stone.className = "decor-image aquarium-filter";
+        stone.alt = "";
+
+        layer.appendChild(stone);
+    }
+
+    applyAquariumFilter();
+}
+
+
 function buyProduct(product) {
+
+    if (
+        product.id === "seaweed" &&
+        ownedDecor.seaweed >= MAX_SEAWEED
+    ) {
+        alert("海草已達購買上限！");
+        return;
+    }
+
+    if (
+        product.category === "fish" &&
+        ownedFish[product.id]
+    ) return;
+
+    if (
+        product.id === "stone" &&
+        ownedDecor.stone
+    ) return;
+
+    if (
+        product.category === "items" &&
+        ownedItems[product.id]
+    ) return;
 
     if (fishCoins < product.price) {
         alert("金幣不足！");
@@ -991,16 +1296,19 @@ function buyProduct(product) {
     if (product.category === "decor") {
 
         if (product.id === "seaweed") {
-
-            if (ownedDecor.seaweed >= MAX_SEAWEED) {
-                return;
-            }
-
             ownedDecor.seaweed++;
+
+            decorVisibility[
+                `seaweed${ownedDecor.seaweed}`
+            ] = true;
 
         } else {
             ownedDecor[product.id] = true;
+            decorVisibility[product.id] = true;
         }
+
+        renderAquariumDecor();
+        renderDecorMenu();
     }
 
     if (product.category === "items") {
@@ -1046,53 +1354,31 @@ function updateOwnedItems() {
 
     sprayPanel.innerHTML = "";
     pearlPanel.innerHTML = "";
-
-    if (ownedItems.spray) {
-        sprayPanel.innerHTML = "<button>使用噴漆</button>";
-    }
-
-    if (ownedItems.pearl) {
-        pearlPanel.innerHTML = "<button>使用珍珠</button>";
-    }
 }
 
 function updateUnlockedOptions() {
 
     const fishPanel = document.getElementById("fish-panel");
-    const decorPanel = document.getElementById("decor-panel");
 
     fishPanel.innerHTML = "";
-    decorPanel.innerHTML = "";
 
     Object.keys(ownedFish).forEach(fishName => {
 
         if (!ownedFish[fishName]) return;
 
         const button = document.createElement("button");
-        button.textContent = fishName;
+
+        button.textContent = fishBookData[fishName].name;
 
         button.addEventListener("click", () => {
             changeFish(fishName);
+            saveGame();
         });
 
         fishPanel.appendChild(button);
     });
 
-    if (ownedDecor.seaweed > 0) {
-        const button = document.createElement("button");
-
-        button.textContent = `海草 ×${ownedDecor.seaweed}`;
-
-        decorPanel.appendChild(button);
-    }
-
-    if (ownedDecor.stone) {
-        const button = document.createElement("button");
-
-        button.textContent = "石頭";
-
-        decorPanel.appendChild(button);
-    }
+    renderDecorMenu();
 }
 
 function saveGame() {
@@ -1104,10 +1390,17 @@ function saveGame() {
         ownedFish,
         ownedDecor,
         ownedItems,
-        fishRecords
+        fishRecords,
+
+        decorVisibility,
+        currentFilter,
+        isNightMode
     };
 
-    localStorage.setItem("TouchAquariumSave", JSON.stringify(gameData));
+    localStorage.setItem(
+        "TouchAquariumSave",
+        JSON.stringify(gameData)
+    );
 }
 
 function loadGame() {
@@ -1143,6 +1436,14 @@ function loadGame() {
         Object.assign(ownedItems, data.ownedItems);
     }
 
+    if (data.decorVisibility) {
+        Object.assign(decorVisibility, data.decorVisibility);
+    }
+
+    currentFilter = data.currentFilter ?? "none";
+
+    isNightMode = data.isNightMode ?? false;
+
     if (data.fishRecords) {
         Object.keys(fishRecords).forEach(name => {
             fishRecords[name].clicks =
@@ -1163,13 +1464,364 @@ document.querySelectorAll("#bottom-menu button").forEach(button => {
     });
 });
 
+
+function renderDecorMenu() {
+    const container = document.getElementById("decor-options");
+
+    if (!container) {
+        console.warn("找不到 #decor-options");
+        return;
+    }
+
+    container.innerHTML = "";
+
+    const decorList = [
+        {
+            id: "stone",
+            name: "海底石頭",
+            description: "讓魚缸增添自然的海底氣息。",
+            image: "assets/decorations/rock.png",
+            owned: ownedDecor.stone
+        }
+    ];
+
+    for (let i = 1; i <= 5; i++) {
+        decorList.push({
+            id: `seaweed${i}`,
+            name: `海草 ${i}`,
+            description: "隨著水流輕輕搖曳。",
+            image: `assets/decorations/seaweed${i}_1.png`,
+            owned: ownedDecor.seaweed >= i
+        });
+    }
+
+    decorList.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "decor-option";
+
+        const img = document.createElement("img");
+        img.src = item.image;
+
+        const info = document.createElement("div");
+        info.className = "decor-option-info";
+
+        const title = document.createElement("h3");
+        title.textContent = item.name;
+
+        const description = document.createElement("p");
+        description.textContent = item.owned
+            ? item.description
+            : "尚未解鎖";
+
+        info.append(title, description);
+
+        const button = document.createElement("button");
+        button.className = "decor-toggle";
+
+        if (!item.owned) {
+            row.classList.add("locked");
+            button.textContent = "未解鎖";
+            button.disabled = true;
+        } else {
+            const isVisible = decorVisibility[item.id] !== false;
+
+            button.textContent = isVisible ? "開啟" : "關閉";
+            button.classList.toggle("active", isVisible);
+
+            button.addEventListener("click", () => {
+                decorVisibility[item.id] =
+                    !(decorVisibility[item.id] !== false);
+
+                renderAquariumDecor();
+                renderDecorMenu();
+                saveGame();
+            });
+        }
+
+        row.append(img, info, button);
+        container.appendChild(row);
+    });
+
+    document.querySelectorAll("[data-filter]").forEach(button => {
+        button.onclick = () => {
+            currentFilter = button.dataset.filter;
+
+            applyAquariumFilter();
+            renderDecorMenu();
+            saveGame();
+        };
+
+        button.classList.toggle(
+            "active",
+            button.dataset.filter === currentFilter
+        );
+    });
+
+    const nightButton = document.getElementById("night-toggle");
+
+    if (nightButton) {
+        nightButton.textContent = isNightMode ? "關閉夜晚" : "開啟夜晚";
+        nightButton.classList.toggle("active", isNightMode);
+    }
+}
+
+const nightOverlay = document.getElementById("night-overlay");
+
+function toggleNightMode() {
+
+    isNightMode = !isNightMode;
+
+    nightOverlay.classList.toggle("active", isNightMode);
+
+    renderDecorMenu();
+    saveGame();
+}
+
+document.getElementById("night-toggle")
+    .addEventListener("click", toggleNightMode);
+
+document.addEventListener("click", event => {
+    const button = event.target.closest("button");
+
+    if (!button || button.disabled) return;
+    if (button.classList.contains("shake")) return;
+    if (button.closest("#fish-book")) return;
+
+    button.classList.remove("button-animate");
+
+    void button.offsetWidth;
+
+    button.classList.add("button-animate");
+
+    button.addEventListener("animationend", () => {
+        button.classList.remove("button-animate");
+    }, { once: true });
+});
+
+
+const bubbleLayer = document.getElementById("effect-layer");
+
+const bubbleImage = "assets/effects/bubble.png";
+
+function randomBubble(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function createBubble(rangeStart, rangeWidth) {
+    if (!bubbleLayer) return;
+
+    const bubble = document.createElement("img");
+    bubble.className = "aquarium-bubble";
+    bubble.src = bubbleImage;
+
+    const rect = bubbleLayer.getBoundingClientRect();
+    const size = randomBubble(64, 108);
+
+    const x = randomBubble(
+        rangeStart,
+        Math.max(rangeStart, rangeStart + rangeWidth - size)
+    );
+
+    const angle = randomBubble(-45, 45);
+    const duration = randomBubble(5, 10);
+    const opacity = randomBubble(0.65, 1);
+
+    bubble.style.left = x + "px";
+    bubble.style.setProperty("--bubble-size", size + "px");
+    bubble.style.setProperty("--bubble-angle", angle + "deg");
+    bubble.style.setProperty("--bubble-duration", duration + "s");
+    bubble.style.setProperty("--bubble-opacity", opacity);
+    bubble.style.setProperty("--sway-1", randomBubble(-35, 35) + "px");
+    bubble.style.setProperty("--sway-2", randomBubble(-45, 45) + "px");
+    bubble.style.setProperty("--sway-3", randomBubble(-30, 30) + "px");
+
+    bubbleLayer.appendChild(bubble);
+
+    bubble.addEventListener("animationend", () => {
+        bubble.remove();
+    }, { once: true });
+}
+
+function createBubbleGroup() {
+    const amount = Math.floor(randomBubble(3, 8));
+
+    const rect = bubbleLayer.getBoundingClientRect();
+    const rangeWidth = rect.width * 0.25;
+    const rangeStart = randomBubble(
+        0,
+        Math.max(0, rect.width - rangeWidth)
+    );
+
+    for (let i = 0; i < amount; i++) {
+        setTimeout(() => {
+            createBubble(rangeStart, rangeWidth);
+        }, i * randomBubble(100, 350));
+    }
+}
+
+function startBubbleSystem() {
+
+    function scheduleNextBubble() {
+
+        const nextTime = randomBubble(2500, 5000);
+
+        setTimeout(() => {
+
+            createBubbleGroup();
+
+            scheduleNextBubble();
+
+        }, nextTime);
+    }
+
+    createBubbleGroup();
+    scheduleNextBubble();
+}
+
+
+// ==============================
+// 噴槍系統
+// ==============================
+
+const sprayButton = document.getElementById("spray-button");
+const sprayLayer = document.getElementById("spray-effect-layer");
+
+let sprayMode = false;
+
+const sprayColors = [
+    "#FF1744",
+    "#FF6D00",
+    "#FFEA00",
+    "#76FF03",
+    "#00E5FF",
+    "#2979FF",
+    "#651FFF",
+    "#F500D4",
+    "#FFFFFF"
+];
+
+function createSprayEffect(x, y) {
+
+    const effect = document.createElement("div");
+
+    effect.className = "spray-effect";
+
+    const size = Math.random() * 65 + 720;
+
+    const color = sprayColors[
+        Math.floor(Math.random() * sprayColors.length)
+    ];
+
+    const angle = Math.random() * 360;
+
+    effect.style.left = x + "px";
+    effect.style.top = y + "px";
+
+    effect.style.width = size + "px";
+    effect.style.height = size + "px";
+
+    effect.style.backgroundColor = color;
+
+    effect.style.webkitMaskImage =
+        'url("assets/items/item1_effect.png")';
+
+    effect.style.maskImage =
+        'url("assets/items/item1_effect.png")';
+
+    effect.style.setProperty("--spray-angle", angle + "deg");
+
+    sprayLayer.appendChild(effect);
+
+    effect.addEventListener("animationend", () => {
+        effect.remove();
+    }, { once: true });
+}
+
+// ==================== 珍珠特效 ====================
+
+const pearlButton = document.getElementById("pearl-button");
+const pearlEffectLayer = document.getElementById("pearl-effect-layer");
+
+let pearlMode = false;
+
+pearlButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    if (!ownedItems.pearl) return;
+
+    pearlMode = !pearlMode;
+
+    pearlButton.classList.toggle("active", pearlMode);
+});
+
+gameScreen.addEventListener("click", (event) => {
+    if (!pearlMode || !ownedItems.pearl) return;
+
+    if (event.target.closest(
+        "#bottom-menu, #top-bar, #menu-content, #shop-window, #fish-book, #test-reset-button"
+    )) return;
+
+    const rect = gameScreen.getBoundingClientRect();
+
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    createPearlEffect(x, y);
+});
+
+function createPearlEffect(x, y) {
+    const pearl = document.createElement("img");
+
+    pearl.src = "assets/items/item2_effect.png";
+    pearl.className = "pearl-effect";
+
+    pearl.style.left = `${x}px`;
+    pearl.style.top = `${y}px`;
+
+    pearlEffectLayer.appendChild(pearl);
+
+    pearl.addEventListener("animationend", () => {
+        pearl.remove();
+    });
+}
+
+gameScreen.addEventListener("click", event => {
+
+    if (!sprayMode || !ownedItems.spray) return;
+
+    if (event.target.closest(
+        "#bottom-menu, #top-bar, #menu-content, " +
+        "#shop-window, #fish-book, #test-reset-button"
+    )) return;
+
+    const rect = sprayLayer.getBoundingClientRect();
+
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    createSprayEffect(x, y);
+
+});
+
+startBubbleSystem();
+
 loadGame();
+
 changeFish(currentFish);
+
+renderAquariumDecor();
+
 updateCoins();
 updateFeedCount();
 renderShop();
 updateOwnedItems();
 updateUnlockedOptions();
+
+nightOverlay.classList.toggle("active", isNightMode);
+
+applyAquariumFilter();
+
+renderDecorMenu();
 
 // 測試用：重置遊戲
 document.getElementById("test-reset-button").addEventListener("click", () => {
