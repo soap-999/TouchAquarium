@@ -2185,3 +2185,33 @@ button:disabled {
     width: 36px; height: 36px; border: none; border-radius: 50%;
     background: #ff7777; color: white; cursor: pointer;
 }
+
+.credits {
+    padding: 14px 12px;
+    margin-bottom: 10px;
+    background: white;
+    border: 2px solid #b5e4ff;
+    border-radius: 12px;
+    color: #31566d;
+}
+.credits summary { cursor: pointer; }
+.credits ul {
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+    #decor-panel,
+    #feed-panel {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #decor-panel > * {
+        flex-shrink: 0;
+    }
+}
