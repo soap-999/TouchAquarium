@@ -61,43 +61,43 @@ const fishTypes = {
     fish1: {
         speed: 0.125,
         canBlink: false,
-        growTime: 600,
+        growTime: 300,
         effectChance: [75, 20, 5]
     },
 
     fish2: {
         speed: 0.18,
         canBlink: false,
-        growTime: 1000,
+        growTime: 350,
         effectChance: [60, 30, 10]
     },
 
     fish3: {
         speed: 0.1,
         canBlink: true,
-        growTime: 1200,
+        growTime: 500,
         effectChance: [20, 60, 20]
     },
 
     fish4: {
         speed: 0.22,
         canBlink: true,
-        growTime: 1800,
+        growTime: 500,
         effectChance: [20, 50, 30]
     },
 
     fish5: {
         speed: 0.3,
         canBlink: true,
-        growTime: 1800,
+        growTime: 600,
         effectChance: [10, 40, 50]
     }
 };
 
 const effectRewards = {
-    1: { min: 1, max: 5 },
-    2: { min: 6, max: 20 },
-    3: { min: 21, max: 50 }
+    1: { min: 5, max: 10 },
+    2: { min: 15, max: 30 },
+    3: { min: 40, max: 70 }
 };
 
 let currentFish = "fish1";
@@ -290,7 +290,9 @@ document.getElementById("close-fish-book")
 
 function checkFishComplete(name) {
     const record = fishRecords[name];
-    return record.clicks >= 60 && record.feeds >= 30;
+    const data = fishBookData[name];
+    return record.clicks >= data.clicks[2].count &&
+           record.feeds >= data.feeds[2].count;
 }
 
 function checkFishBookComplete() {
@@ -549,7 +551,7 @@ fish.addEventListener("pointercancel", () => {
 });
 
 let fishGrowth = 0;
-let fishCoins = 1000;
+let fishCoins = location.search.includes("demo") ? 1000 : 50;
 
 let fishSize = 128;
 let isMature = false;
@@ -957,7 +959,7 @@ updateFeedCount();
 
 const shopProducts = [
 
-    { id: "fish1", name: "霓紅雀鯛", category: "fish", price: 0, image: "assets/fish/fish1.png" },
+    { id: "fish1", name: "霓虹雀鯛", category: "fish", price: 0, image: "assets/fish/fish1.png" },
     { id: "fish2", name: "小丑魚", category: "fish", price: 50, image: "assets/fish/fish2.png" },
     { id: "fish3", name: "石頭魚", category: "fish", price: 80, image: "assets/fish/fish3.png" },
     { id: "fish4", name: "海草魚", category: "fish", price: 120, image: "assets/fish/fish4.png" },
@@ -966,9 +968,9 @@ const shopProducts = [
     { id: "seaweed", name: "海草", category: "decor", price: 30, image: "assets/items/seaweed.png" },
     { id: "stone", name: "石頭", category: "decor", price: 80, image: "assets/items/rock.png" },
 
-    { id: "normal", name: "普通飼料 ×10", category: "feed", price: 20, image: "assets/items/fishfeed.png" },
-    { id: "premium", name: "高級飼料 ×5", category: "feed", price: 40, image: "assets/items/fishfeed.png" },
-    { id: "special", name: "特級飼料 ×3", category: "feed", price: 70, image: "assets/items/fishfeed.png" },
+    { id: "normal", name: "普通飼料 ×10", category: "feed", price: 10, image: "assets/items/fishfeed.png" },
+    { id: "premium", name: "高級飼料 ×5", category: "feed", price: 18, image: "assets/items/fishfeed.png" },
+    { id: "special", name: "特級飼料 ×3", category: "feed", price: 30, image: "assets/items/fishfeed.png" },
 
     { id: "spray", name: "噴漆", category: "items", price: 100, image: "assets/items/item1.png" },
     { id: "pearl", name: "珍珠", category: "items", price: 150, image: "assets/items/item2.png" }
@@ -992,54 +994,54 @@ let fishRecords = {
 
 const fishBookData = {
     fish1: {
-        name: "霓紅雀鯛",
-        description: "活潑鮮艷的小魚，你的第一條魚，喜歡在魚缸裡自在地游動。",
+        name: "霓虹雀鯛",
+        description: "活潑鮮艷的小魚，你的第一位室友，喜歡在魚缸裡到處巡邏。",
         clicks: [
-            { count: 10, text: "牠開始注意到你的存在了！" },
-            { count: 30, text: "牠已經熟悉你的輕輕觸碰。" },
-            { count: 60, text: "牠似乎很享受你的陪伴！" }
+            { count: 20, text: "霓虹雀鯛發現了你的手指，決定先觀察一下。"},
+            { count: 50, text: "霓虹雀鯛發現你的手指不是食物，但還是湊過來看。" },
+            { count: 100, text: "霓虹雀鯛認定你是自己人了，看到你就游得特別嗨。" }
         ],
         feeds: [
-            { count: 5, text: "牠最喜歡有人準時餵食。" },
-            { count: 15, text: "牠已經熟悉你的餵食習慣。" },
-            { count: 30, text: "你已經成為牠最信任的照顧者！" }
+            { count: 5, text: "霓虹雀鯛不挑食，看到什麼都想先咬一口。" },
+            { count: 15, text: "牠記住了飼料掉下來的方向，常常抬頭仰望。" },
+            { count: 30, text: "霓虹雀鯛已經認定這個魚缸是自己的地盤了。" }
         ]
     },
     fish2: {
         name: "小丑魚",
-        description: "這是一條剛加入魚缸的新朋友。",
+        description: "生活在淺海的小魚，因為出演電影而十分知名。",
         clicks: [
-            { count: 10, text: "小丑魚和霓虹雀鯛一樣，也是雀鯛科裡的一員！" },
-            { count: 30, text: "牠逐漸熟悉你的陪伴。" },
-            { count: 60, text: "牠已經不再陌生了！" }
+            { count: 20, text: "小丑魚身上有一層黏液，幫助牠和海葵一起生活。" },
+            { count: 50, text: "小丑魚群裡，體型最大的那一條是雌魚。" },
+            { count: 100, text: "小丑魚和霓虹雀鯛一樣，都是雀鯛科的成員！" }
         ],
         feeds: [
-            { count: 5, text: "以前和海葵住在一起，會清理海葵身上的寄生蟲。" },
-            { count: 15, text: "牠已經記住你的餵食習慣。" },
-            { count: 30, text: "牠非常信任你的照顧！" }
+            { count: 5, text: "小丑魚吃飽後心滿意足，開始想念軟綿綿的海葵。" },
+            { count: 15, text: "在海裡，小丑魚很少離開自己的海葵太遠。" },
+            { count: 30, text: "小丑魚把這裡當成新家了，只差一株海葵。" }
         ]
     },
     fish3: {
         name: "石頭魚",
         description: "緩慢的小魚，比一般鵝卵石大。據說他曾經被看成壓到的鋁罐。",
         clicks: [
-            { count: 10, text: "石頭魚很堅硬，就像鵝卵石一樣。" },
-            { count: 30, text: "石頭魚游得很慢，不是因為身體限制，只是因為他想。" },
-            { count: 60, text: "石頭魚摸起來非常滑，會從人的手裡滑走。" }
+            { count: 20, text: "石頭魚很堅硬，就像鵝卵石一樣。" },
+            { count: 50, text: "石頭魚游得很慢，不是因為身體限制，只是因為他想。" },
+            { count: 100, text: "石頭魚摸起來非常滑，會從人的手裡滑走。" }
         ],
         feeds: [
-            { count: 5, text: "牠開始喜歡你的餵食。" },
-            { count: 15, text: "牠已經習慣你的照顧。" },
-            { count: 30, text: "牠非常享受你的餵食時間！" }
+            { count: 5, text: "石頭魚擅長用身體擠開沙子，並把自己埋進去。" },
+            { count: 15, text: "據說石頭魚睡覺時身體會上浮到水面，原因不明 。" },
+            { count: 30, text: "有時會在溪流上的大石上看到石頭魚，他在曬完太陽後會自己回到水下，並沒有擱淺。" }
         ]
     },
     fish4: {
         name: "海草魚",
         description: "擬態成海草的小魚，嘗試與真正的海草混在一起。",
         clicks: [
-            { count: 10, text: "海草魚喜歡一直待在固定的區域內，剛到新環境會有點慌張。" },
-            { count: 30, text: "海草魚習慣了待在這裡，現在他很喜歡自己的家。" },
-            { count: 60, text: "海草魚很害怕爆米花的形狀，這件事好像和另一條魚有一些關係......" }
+            { count: 20, text: "海草魚喜歡一直待在固定的區域內，剛到新環境會有點慌張。" },
+            { count: 50, text: "海草魚習慣了待在這裡，現在他很喜歡自己的家。" },
+            { count: 100, text: "海草魚很害怕爆米花的形狀，這件事好像和另一條魚有一些關係......" }
         ],
         feeds: [
             { count: 5, text: "海草魚以前習慣待在沙子上，等食物靠近，再吃掉食物。" },
@@ -1051,9 +1053,9 @@ const fishBookData = {
         name: "爆米花魚",
         description: "一條迅捷的小魚，生長週期慢，有些人會把他看成花朵。",
         clicks: [
-            { count: 10, text: "作為一條游得很快的小魚，他還不習慣被人戳戳。" },
-            { count: 30, text: "魚如其名，爆米花魚身上有爆米花味。" },
-            { count: 60, text: "有時候爆米花魚會覺得自己是花魚。" }
+            { count: 20, text: "作為一條游得很快的小魚，他還不習慣被人戳戳。" },
+            { count: 50, text: "魚如其名，爆米花魚身上有爆米花味。" },
+            { count: 100, text: "有時候爆米花魚會覺得自己是花魚。" }
         ],
         feeds: [
             { count: 5, text: "爆米花魚最喜歡的東西就是飼料了，他總是第一個搶到飼料。" },
@@ -1062,6 +1064,10 @@ const fishBookData = {
         ]
     }
 };
+
+Object.values(fishBookData).forEach(data => {
+    data.clicks.forEach((unlock, i) => unlock.count = [20, 50, 100][i]);
+});
 
 let selectedBookFish = null;
 
@@ -1936,6 +1942,27 @@ document.getElementById("open-help").addEventListener("click", () => {
 if (!localStorage.getItem("TouchAquariumHelpSeen")) {
     helpPopup.classList.add("active");
 }
+
+const fsButton = document.getElementById("fullscreen-button");
+
+if (!document.documentElement.requestFullscreen) {
+    fsButton.closest(".settings-item").style.display = "none";
+}
+
+fsButton.addEventListener("click", () => {
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+    } else {
+        document.documentElement.requestFullscreen()
+            .catch(err => console.warn(err));
+    }
+});
+
+document.addEventListener("fullscreenchange", () => {
+    const on = Boolean(document.fullscreenElement);
+    fsButton.textContent = on ? "關閉" : "開啟";
+    fsButton.classList.toggle("active", on);
+});
 
 // ==================== 遊戲設定 ====================
 
