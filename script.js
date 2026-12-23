@@ -442,6 +442,23 @@ fish.addEventListener("pointermove", event => {
     fish.style.top = fishY + "%";
 });
 
+let popAnimation = null;
+
+function popFish() {
+    popAnimation?.cancel();
+    const base = parseFloat(getComputedStyle(fish).scale) || 1;
+
+    popAnimation = fish.animate(
+        [
+            { scale: base },
+            { scale: base * 1.35 },  // 放大
+            { scale: base * 0.85 },  // 縮小
+            { scale: base }          // 回原狀
+        ],
+        { duration: 400, easing: "ease-out" }
+    );
+}
+
 function stopDragging(event) {
     if (!isPointerDown) return;
 
@@ -458,6 +475,8 @@ function stopDragging(event) {
     } else {
         recordFishClick();
         showFishHeart();
+        popFish();
+        navigator.vibrate?.(40);
     }
 }
 
@@ -797,7 +816,7 @@ gameScreen.addEventListener("click", event => {
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
 
-    const sandTop = rect.height - 196;
+    const sandTop = rect.height * 0.82;
 
     const amount = Math.floor(Math.random() * 5) + 3;
 
@@ -901,7 +920,7 @@ let fishRecords = {
 const fishBookData = {
     fish1: {
         name: "霓紅雀鯛",
-        description: "一條活潑的小魚，喜歡在魚缸裡自在地游動。",
+        description: "活潑鮮艷的小魚，你的第一條魚，喜歡在魚缸裡自在地游動。",
         clicks: [
             { count: 10, text: "牠開始注意到你的存在了！" },
             { count: 30, text: "牠已經熟悉你的輕輕觸碰。" },
@@ -917,23 +936,23 @@ const fishBookData = {
         name: "小丑魚",
         description: "這是一條剛加入魚缸的新朋友。",
         clicks: [
-            { count: 10, text: "牠開始注意到你的存在。" },
+            { count: 10, text: "小丑魚和霓虹雀鯛一樣，也是雀鯛科裡的一員！" },
             { count: 30, text: "牠逐漸熟悉你的陪伴。" },
             { count: 60, text: "牠已經不再陌生了！" }
         ],
         feeds: [
-            { count: 5, text: "牠開始期待你的餵食。" },
+            { count: 5, text: "以前和海葵住在一起，會清理海葵身上的寄生蟲。" },
             { count: 15, text: "牠已經記住你的餵食習慣。" },
             { count: 30, text: "牠非常信任你的照顧！" }
         ]
     },
     fish3: {
         name: "石頭魚",
-        description: "一條有著特別習性的魚。",
+        description: "緩慢的小魚，比一般鵝卵石大。據說他曾經被看成壓到的鋁罐。",
         clicks: [
-            { count: 10, text: "牠開始熟悉你的存在。" },
-            { count: 30, text: "牠對你的出現不再感到陌生。" },
-            { count: 60, text: "你們已經建立了默契！" }
+            { count: 10, text: "石頭魚很堅硬，就像鵝卵石一樣。" },
+            { count: 30, text: "石頭魚游得很慢，不是因為身體限制，只是因為他想。" },
+            { count: 60, text: "石頭魚摸起來非常滑，會從人的手裡滑走。" }
         ],
         feeds: [
             { count: 5, text: "牠開始喜歡你的餵食。" },
@@ -943,30 +962,30 @@ const fishBookData = {
     },
     fish4: {
         name: "海草魚",
-        description: "一條活潑又好奇的魚。",
+        description: "擬態成海草的小魚，嘗試與真正的海草混在一起。",
         clicks: [
-            { count: 10, text: "牠對你產生了好奇。" },
-            { count: 30, text: "牠已經熟悉你的存在。" },
-            { count: 60, text: "牠很喜歡和你互動！" }
+            { count: 10, text: "海草魚喜歡一直待在固定的區域內，剛到新環境會有點慌張。" },
+            { count: 30, text: "海草魚習慣了待在這裡，現在他很喜歡自己的家。" },
+            { count: 60, text: "海草魚很害怕爆米花的形狀，這件事好像和另一條魚有一些關係......" }
         ],
         feeds: [
-            { count: 5, text: "牠開始期待食物。" },
-            { count: 15, text: "牠已經熟悉你的餵食時間。" },
-            { count: 30, text: "牠非常喜歡你的照顧！" }
+            { count: 5, text: "海草魚以前習慣待在沙子上，等食物靠近，再吃掉食物。" },
+            { count: 15, text: "有時候水流加大，海草魚就會被捲到別的地方。" },
+            { count: 30, text: "海草魚總是記不得路、回不了家，只能再次適應新的地方。" }
         ]
     },
     fish5: {
         name: "爆米花魚",
-        description: "一條特別又神秘的小魚。",
+        description: "一條迅捷的小魚，生長週期慢，有些人會把他看成花朵。",
         clicks: [
-            { count: 10, text: "牠開始注意到你。" },
-            { count: 30, text: "牠逐漸對你產生信任。" },
-            { count: 60, text: "牠已經完全熟悉你了！" }
+            { count: 10, text: "作為一條游得很快的小魚，他還不習慣被人戳戳。" },
+            { count: 30, text: "魚如其名，爆米花魚身上有爆米花味。" },
+            { count: 60, text: "有時候爆米花魚會覺得自己是花魚。" }
         ],
         feeds: [
-            { count: 5, text: "牠開始喜歡你的餵食。" },
-            { count: 15, text: "牠已經熟悉你的照顧。" },
-            { count: 30, text: "你們已經成為最好的夥伴！" }
+            { count: 5, text: "爆米花魚最喜歡的東西就是飼料了，他總是第一個搶到飼料。" },
+            { count: 15, text: "他認為普通的飼料比高級飼料好，畢竟量大管飽。" },
+            { count: 30, text: "也許飼料也不是真的那麼好，爆米花魚有時候會想吃海草...... " }
         ]
     }
 };
@@ -1615,7 +1634,7 @@ function createBubble(rangeStart, rangeWidth) {
     bubble.src = bubbleImage;
 
     const rect = bubbleLayer.getBoundingClientRect();
-    const size = randomBubble(64, 108);
+    const size = randomBubble(64, 108) * Math.min(1, window.innerHeight / 800);
 
     const x = randomBubble(
         rangeStart,
@@ -1823,13 +1842,33 @@ applyAquariumFilter();
 
 renderDecorMenu();
 
-// 測試用：重置遊戲
-document.getElementById("test-reset-button").addEventListener("click", () => {
-  const confirmReset = confirm("確定要重置所有遊戲進度嗎？");
+// ==================== 遊戲設定 ====================
 
-  if (!confirmReset) return;
+const settingsButton = document.getElementById("settings-button");
+const settingsPopup = document.getElementById("settings-popup");
+const closeSettings = document.getElementById("close-settings");
 
-  localStorage.removeItem("TouchAquariumSave");
+settingsButton.addEventListener("click", () => {
+    settingsPopup.classList.add("active");
+});
 
-  location.reload();
+closeSettings.addEventListener("click", () => {
+    settingsPopup.classList.remove("active");
+});
+
+settingsPopup.addEventListener("click", (event) => {
+    if (event.target === settingsPopup) {
+        settingsPopup.classList.remove("active");
+    }
+});
+
+document.getElementById("reset-game-button").addEventListener("click", () => {
+
+    const confirmReset = confirm("確定要重置所有遊戲進度嗎？");
+
+    if (!confirmReset) return;
+
+    localStorage.removeItem("TouchAquariumSave");
+
+    location.reload();
 });

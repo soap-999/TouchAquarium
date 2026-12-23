@@ -7,21 +7,25 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main id="aquarium">
+    <muain id="aquarium">
         <div id="rotate-message">
             請將手機旋轉為橫向使用
         </div>
 
         <div id="game-screen">
             <div id="effect-layer"></div>
-
+            
             <div id="top-bar">
+                <div id="top-left-buttons">
+                    <button id="settings-button">⚙</button>
+                </div>
+
                 <div id="coin-area">
                     <img id="coin-animation"
                         src="assets/coin/coin1.png">
 
                     <span id="coin-count">0</span>
-                    <p>|</p>
+
                     <button id="shop-button">商店</button>
                 </div>
             </div>
@@ -64,6 +68,41 @@
                     <img id="purchase-image" src="" alt="">
                     <p id="purchase-description"></p>
                     <button id="purchase-confirm">確定</button>
+                </div>
+            </div>
+
+            <div id="settings-popup">
+                <div id="settings-box">
+
+                    <div id="settings-header">
+                        <h2>遊戲設定</h2>
+                        <button id="close-settings">✕</button>
+                    </div>
+
+                    <div id="settings-content">
+
+                        <div class="settings-item">
+                            <span>背景音樂</span>
+                            <span class="coming-soon">即將推出</span>
+                        </div>
+
+                        <div class="settings-item">
+                            <span>音效大小</span>
+                            <span class="coming-soon">即將推出</span>
+                        </div>
+
+                        <div class="settings-item">
+                            <span>遊戲說明</span>
+                            <span class="coming-soon">即將推出</span>
+                        </div>
+
+                        <div class="settings-divider"></div>
+
+                        <button id="reset-game-button">
+                            重置遊戲
+                        </button>
+
+                    </div>
                 </div>
             </div>
 
@@ -168,7 +207,6 @@
             <img src="assets/background/glass.png">
             <div id="decor-layer"></div>
             <img src="assets/fish/fish1.png" id="fish">
-            <button id="test-reset-button">測試重置</button>
             <div id="spray-effect-layer"></div>
             <div id="pearl-effect-layer"></div>
         </div>
