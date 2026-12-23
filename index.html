@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <muain id="aquarium">
+    <main id="aquarium">
         <div id="rotate-message">
             請將手機旋轉為橫向使用
         </div>
@@ -83,17 +83,18 @@
 
                         <div class="settings-item">
                             <span>背景音樂</span>
-                            <span class="coming-soon">即將推出</span>
+                            <input type="range" id="bgm-volume" min="0" max="100">
+                            <button id="bgm-toggle" class="sound-toggle"></button>
                         </div>
-
                         <div class="settings-item">
-                            <span>音效大小</span>
-                            <span class="coming-soon">即將推出</span>
+                            <span>音效</span>
+                            <input type="range" id="sfx-volume" min="0" max="100">
+                            <button id="sfx-toggle" class="sound-toggle"></button>
                         </div>
 
                         <div class="settings-item">
                             <span>遊戲說明</span>
-                            <span class="coming-soon">即將推出</span>
+                            <button id="open-help" class="sound-toggle active">查看</button>
                         </div>
 
                         <div class="settings-divider"></div>
@@ -103,6 +104,19 @@
                         </button>
 
                     </div>
+                </div>
+            </div>
+
+            <div id="help-popup">
+                <div id="help-box">
+                    <button id="close-help">✕</button>
+                    <h2>遊戲說明</h2>
+                    <p>點一下魚可以互動，按住可以拖曳。</p>
+                    <p>選擇飼料後點水中投餵，幫助魚長大。</p>
+                    <p>魚長大後會掉出寶物，點一下得到金幣。</p>
+                    <p>到商店購買新魚、裝飾、飼料和道具。</p>
+                    <p>左下角的魚按鈕可以看圖鑑。</p>
+                    <p>買到噴漆或珍珠後，選取它再點畫面。</p>
                 </div>
             </div>
 
@@ -204,7 +218,7 @@
             </div>
             <div id="night-overlay"></div>
             <img src="assets/background/background.png" id="background">
-            <img src="assets/background/glass.png">
+            <img src="assets/background/glass.png" id="glass">
             <div id="decor-layer"></div>
             <img src="assets/fish/fish1.png" id="fish">
             <div id="spray-effect-layer"></div>

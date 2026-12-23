@@ -1,3 +1,60 @@
+const audioSettings = {
+        bgmOn: false, sfxOn: true, bgmVolume: 25, sfxVolume: 60,
+    ...JSON.parse(localStorage.getItem("TouchAquariumAudio") || "{}")
+};
+const sounds = {};
+["fish", "button", "pearl", "spray", "feed", "coin", "buy"]
+    .forEach(n => sounds[n] = new Audio(`assets/sounds/${n}.mp3`));
+const bgm = new Audio("assets/sounds/bgm.mp3");
+bgm.loop = true;
+
+function playSound(name) {
+    if (!audioSettings.sfxOn) return;
+    const s = sounds[name].cloneNode();
+    s.volume = audioSettings.sfxVolume / 100;
+    s.play().catch(() => {});
+}
+
+function applyAudio() {
+    bgm.volume = audioSettings.bgmVolume / 100;
+    if (audioSettings.bgmOn && !document.hidden) bgm.play().catch(() => {});
+    else bgm.pause();
+    localStorage.setItem("TouchAquariumAudio", JSON.stringify(audioSettings));
+}
+
+function bindAudio(id, key, prop, event) {
+    const input = document.getElementById(id);
+    input[prop] = audioSettings[key];
+    input.addEventListener(event, () => {
+        audioSettings[key] = prop === "checked" ? input.checked : Number(input.value);
+        applyAudio();
+    });
+}
+function bindToggle(id, key) {
+    const button = document.getElementById(id);
+    const update = () => {
+        button.textContent = audioSettings[key] ? "開啟" : "關閉";
+        button.classList.toggle("active", audioSettings[key]);
+    };
+    button.addEventListener("click", () => {
+        audioSettings[key] = !audioSettings[key];
+        update();
+        applyAudio();
+    });
+    update();
+}
+
+bindToggle("bgm-toggle", "bgmOn");
+bindToggle("sfx-toggle", "sfxOn");
+bindAudio("bgm-volume", "bgmVolume", "value", "input");
+bindAudio("sfx-volume", "sfxVolume", "value", "input");
+
+document.addEventListener("click", applyAudio, { once: true });
+document.addEventListener("visibilitychange", applyAudio);
+document.addEventListener("click", e => {
+    if (e.target.closest("button")) playSound("button");
+}, true);
+
 const fish = document.querySelector("#fish");
 
 const fishTypes = {
@@ -53,8 +110,12 @@ let foodList = [];
 let currentFoodBatch = null;
 
 function chooseTarget() {
-    targetX = 8 + Math.random() * 84;
-    targetY = 15 + Math.random() * 65;
+    const area = document.getElementById("game-screen");
+    const maxX = 100 - fish.offsetWidth / area.clientWidth * 100;
+    const maxY = 100 - fish.offsetHeight / area.clientHeight * 100;
+
+    targetX = Math.random() * Math.max(0, maxX);
+    targetY = Math.random() * Math.max(0, maxY);
 }
 
 function updateFishTransform(facingLeft) {
@@ -377,9 +438,6 @@ function renderFishBook() {
         data.feeds,
         record.feeds
     );
-
-    document.getElementById("book-stamp")
-        .classList.toggle("active", checkFishComplete(name));
 }
 
 scheduleBlink();
@@ -477,6 +535,7 @@ function stopDragging(event) {
         showFishHeart();
         popFish();
         navigator.vibrate?.(40);
+        playSound("fish");
     }
 }
 
@@ -567,6 +626,7 @@ function createEffect() {
         ) + reward.min;
 
         fishCoins += coins;
+        playSound("coin");
         updateCoins();
 
         effect.remove();
@@ -576,7 +636,7 @@ function createEffect() {
 
     setTimeout(() => {
         effect.style.animation = "none";
-    }, 10000);
+    }, 100000);
 }
 
 function matureFish() {
@@ -647,6 +707,12 @@ document.querySelectorAll("#bottom-menu button").forEach(button => {
 
         const tab = button.dataset.tab;
 
+        if (tab !== "pearl") {
+            pearlMode = false;
+            document.getElementById("pearl-button")
+                .classList.remove("active");
+        }
+        
         if (tab === "spray") {
 
             if (!ownedItems.spray) return;
@@ -668,6 +734,12 @@ document.querySelectorAll("#bottom-menu button").forEach(button => {
 
         if (tab === "fish") {
             openFishBook();
+            return;
+        }
+
+        if (tab === "pearl") {
+            document.getElementById("menu-content")
+                .classList.remove("active");
             return;
         }
 
@@ -809,6 +881,7 @@ gameScreen.addEventListener("click", event => {
     if (feed.count <= 0) return;
 
     feed.count--;
+    playSound("feed");
     updateFeedCount();
 
     const rect = gameScreen.getBoundingClientRect();
@@ -1356,7 +1429,7 @@ function buyProduct(product) {
     updateUnlockedOptions();
     renderFishBook();
     saveGame();
-
+    playSound("buy");
     showPurchasePopup(product);
 }
 
@@ -1499,7 +1572,7 @@ function renderDecorMenu() {
             id: "stone",
             name: "海底石頭",
             description: "讓魚缸增添自然的海底氣息。",
-            image: "assets/decorations/rock.png",
+            image: "assets/items/rock.png",
             owned: ownedDecor.stone
         }
     ];
@@ -1509,7 +1582,7 @@ function renderDecorMenu() {
             id: `seaweed${i}`,
             name: `海草 ${i}`,
             description: "隨著水流輕輕搖曳。",
-            image: `assets/decorations/seaweed${i}_1.png`,
+            image: "assets/items/seaweed.png",
             owned: ownedDecor.seaweed >= i
         });
     }
@@ -1548,11 +1621,13 @@ function renderDecorMenu() {
             button.classList.toggle("active", isVisible);
 
             button.addEventListener("click", () => {
-                decorVisibility[item.id] =
-                    !(decorVisibility[item.id] !== false);
+                const visible = decorVisibility[item.id] === false; // 原本關就打開
+                decorVisibility[item.id] = visible;
+
+                button.textContent = visible ? "開啟" : "關閉";
+                button.classList.toggle("active", visible);
 
                 renderAquariumDecor();
-                renderDecorMenu();
                 saveGame();
             });
         }
@@ -1721,6 +1796,8 @@ const sprayColors = [
 
 function createSprayEffect(x, y) {
 
+    playSound("spray");
+
     const effect = document.createElement("div");
 
     effect.className = "spray-effect";
@@ -1841,6 +1918,24 @@ nightOverlay.classList.toggle("active", isNightMode);
 applyAquariumFilter();
 
 renderDecorMenu();
+
+const helpPopup = document.getElementById("help-popup");
+
+helpPopup.addEventListener("click", e => e.stopPropagation());
+
+document.getElementById("close-help").addEventListener("click", () => {
+    helpPopup.classList.remove("active");
+    localStorage.setItem("TouchAquariumHelpSeen", "1");
+});
+
+document.getElementById("open-help").addEventListener("click", () => {
+    settingsPopup.classList.remove("active");
+    helpPopup.classList.add("active");
+});
+
+if (!localStorage.getItem("TouchAquariumHelpSeen")) {
+    helpPopup.classList.add("active");
+}
 
 // ==================== 遊戲設定 ====================
 
