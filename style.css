@@ -2215,3 +2215,21 @@ button:disabled {
         flex-shrink: 0;
     }
 }
+
+#coin-area { border-color: #2399d6; border-radius: 18px; }
+
+@media (orientation: landscape) and (max-height: 600px) {
+    #menu-content {
+        max-height: none;
+    }
+
+    #decor-panel,
+    #feed-panel {
+        max-height: calc(72dvh - 30px);
+        overflow-y: auto;
+    }
+
+    #decor-panel {
+        padding-bottom: 10px;
+    }
+}
