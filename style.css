@@ -1725,7 +1725,7 @@ button:disabled {
     /* ===== 商店視窗 ===== */
 
     #shop-window {
-        width: 94%;
+        width: 64%;
         height: 88%;
         max-height: 88dvh;
 
@@ -2037,8 +2037,8 @@ button:disabled {
     }
 
     #shop-window {
-        width: 96%;
-        height: 94%;
+        width: 64%;
+        height: 86%;
     }
 
     #fish-book {
